@@ -32,7 +32,10 @@ Espacio físico donde se atiende una cita.
 |-------|------|-------|
 | id | identificador único | |
 | nombre | texto | No vacío |
-| activo | booleano | Solo consultorios activos MUST considerarse |
+| activo | booleano | Solo consultorios activos MUST considerarse (FR-008) |
+
+**Reglas de validación**:
+- Un turno cuyo Consultorio asociado esté inactivo (`activo = false`) no MUST retornarse en las consultas de disponibilidad, aun si el médico del turno está activo.
 
 ## Turno
 
@@ -50,7 +53,7 @@ Bloque de tiempo dentro de un día para un médico específico.
 
 **Reglas de validación**:
 - `horaInicio` MUST ser anterior a `horaFin`.
-- Un turno solo puede tener una Cita activa asociada a la vez (restricción de unicidad médico+turno para evitar doble reserva, ver research.md §5).
+- Un turno solo puede tener una Cita activa asociada a la vez (restricción de unicidad médico+turno a nivel de base de datos, ver `schema.sql`; la prevención activa de doble reserva en el flujo de confirmación queda fuera de alcance de esta funcionalidad, ver Assumptions en spec.md).
 
 **Transiciones de estado**:
 - `DISPONIBLE → OCUPADO`: al confirmarse una Cita sobre ese turno.

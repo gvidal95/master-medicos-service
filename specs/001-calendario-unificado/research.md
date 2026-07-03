@@ -37,16 +37,7 @@
 **Alternatives considered**:
 - **JUnit 5 puro con nombres de test estilo Given/When/Then (sin Cucumber)**: Más simple de configurar, pero no produce especificaciones ejecutables en lenguaje natural legibles por stakeholders no técnicos, que es el objetivo explícito del Principio II.
 
-## 5. Concurrencia y prevención de doble reserva (FR-007)
-
-**Decision**: La verificación de disponibilidad y la confirmación de una cita se resuelven a nivel de caso de uso con una restricción única (unique constraint) en la base de datos sobre (médico, turno) para el estado "ocupado", de modo que una segunda escritura concurrente falle y sea traducida a un error de conflicto por el adaptador web.
-
-**Rationale**: Garantiza consistencia incluso ante condiciones de carrera entre dos recepcionistas, sin requerir bloqueo pesimista distribuido.
-
-**Alternatives considered**:
-- **Solo validación en el caso de uso antes de guardar (check-then-act) sin restricción en base de datos**: Insuficiente porque no cierra la ventana de condición de carrera entre la verificación y la escritura.
-
-## 6. Esquema y datos precargados en `src/main/resources`
+## 5. Esquema y datos precargados en `src/main/resources`
 
 **Decision**: Definir el esquema relacional en `src/main/resources/db/schema.sql` y un conjunto de datos de ejemplo en `src/main/resources/db/data.sql` (especialidades, médicos activos e inactivos, consultorios, turnos del día y al menos una cita confirmada), aprovechando la inicialización automática de Spring Boot (`spring.sql.init.mode` sobre H2) para que la base de datos quede lista con datos de prueba apenas se levanta el servicio, sin pasos manuales adicionales.
 

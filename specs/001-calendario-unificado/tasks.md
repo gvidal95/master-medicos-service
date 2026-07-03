@@ -46,10 +46,10 @@ Proyecto único (Opción 1, ver `plan.md`): `src/main/java/org/ups/medicos/`, `s
 - [ ] T009 [P] Crear entidad de dominio `Turno` (con estado `DISPONIBLE`/`OCUPADO` y reglas de transición, ver `data-model.md`) en `src/main/java/org/ups/medicos/domain/agenda/Turno.java`
 - [ ] T010 [P] Crear entidad de dominio `Cita` en `src/main/java/org/ups/medicos/domain/agenda/Cita.java`
 - [ ] T011 Definir los puertos de salida `EspecialidadRepositoryPort`, `MedicoRepositoryPort`, `ConsultorioRepositoryPort`, `TurnoRepositoryPort`, `CitaRepositoryPort` en `src/main/java/org/ups/medicos/application/port/out/` (depende de T006-T010)
-- [ ] T012 [P] Crear entidades JPA y mappers dominio↔JPA (`EspecialidadJpaEntity`, `MedicoJpaEntity`, `ConsultorioJpaEntity`, `TurnoJpaEntity`, `CitaJpaEntity`) en `src/main/java/org/ups/medicos/adapters/out/persistence/`
+- [ ] T012 Crear entidades JPA y mappers dominio↔JPA (`EspecialidadJpaEntity`, `MedicoJpaEntity`, `ConsultorioJpaEntity`, `TurnoJpaEntity`, `CitaJpaEntity`) en `src/main/java/org/ups/medicos/adapters/out/persistence/` (depende de T006-T010, ya que los mappers requieren que las entidades de dominio estén definidas)
 - [ ] T013 Crear los Spring Data repositories y los adaptadores que implementan los puertos de salida en `src/main/java/org/ups/medicos/adapters/out/persistence/` (depende de T011, T012)
-- [ ] T014 Crear `src/main/resources/db/schema.sql` con las tablas `especialidad`, `medico`, `medico_especialidad`, `consultorio`, `medico_consultorio`, `turno`, `cita`, incluyendo la restricción única turno+cita activa para evitar doble reserva (research.md §5)
-- [ ] T015 Crear `src/main/resources/db/data.sql` con datos de ejemplo precargados: especialidades, médicos activos e inactivo, consultorios, turnos del día y una cita confirmada (depende de T014)
+- [ ] T014 Crear `src/main/resources/db/schema.sql` con las tablas `especialidad`, `medico`, `medico_especialidad`, `consultorio`, `medico_consultorio`, `turno`, `cita`, incluyendo la restricción única turno+cita activa como base para la futura historia de confirmación de citas (fuera de alcance de esta funcionalidad, ver Assumptions en spec.md)
+- [ ] T015 Crear `src/main/resources/db/data.sql` con datos de ejemplo precargados: especialidades, médicos activos e inactivo, consultorios activos e inactivo (con turnos asociados a cada uno), turnos del día y una cita confirmada (depende de T014)
 - [ ] T016 Configurar `src/main/resources/application.yaml` para inicialización automática de H2 con `schema.sql`/`data.sql` (depende de T014, T015)
 - [ ] T017 Generar las interfaces de controlador y DTOs a partir de `specs/001-calendario-unificado/contracts/openapi.yaml` ejecutando el plugin `openapi-generator` (depende de T003)
 
@@ -75,12 +75,13 @@ Proyecto único (Opción 1, ver `plan.md`): `src/main/java/org/ups/medicos/`, `s
 
 - [ ] T021 [US1] Definir el puerto de entrada `ConsultarDisponibilidadMedicoUseCase` en `src/main/java/org/ups/medicos/application/port/in/`
 - [ ] T022 [US1] Implementar el caso de uso en `src/main/java/org/ups/medicos/application/service/ConsultarDisponibilidadMedicoService.java` (depende de T021, T011)
-- [ ] T023 [US1] Implementar el controlador `GET /medicos/{medicoId}/disponibilidad` en `src/main/java/org/ups/medicos/adapters/in/web/` (depende de T017, T022)
+- [ ] T023 [US1] Implementar el controlador `GET /medicos/{medicoId}/disponibilidad` en `src/main/java/org/ups/medicos/adapters/in/web/`, sin restringir por fecha pasada/futura (FR-007) (depende de T017, T022)
 - [ ] T024 [US1] Definir el puerto `DisponibilidadNotifierPort` y su adaptador SSE (`SseEmitter`) para publicar `EventoDisponibilidad` en `src/main/java/org/ups/medicos/adapters/in/web/stream/`
 - [ ] T025 [US1] Implementar el endpoint `GET /medicos/{medicoId}/disponibilidad/eventos` (SSE) en `src/main/java/org/ups/medicos/adapters/in/web/stream/` (depende de T024)
 - [ ] T026 [US1] Publicar un evento de disponibilidad al confirmar/cancelar una Cita, enlazando el cambio de estado del Turno con `DisponibilidadNotifierPort` (depende de T022, T024)
-- [ ] T027 [US1] Añadir validación de médico inactivo o inexistente → 404 en el controlador de disponibilidad (FR-008)
-- [ ] T028 [US1] Añadir manejo de conflicto (409) ante intento de doble reserva concurrente, apoyado en la restricción única de base de datos (FR-007, research.md §5)
+- [ ] T027 [US1] Añadir validación de médico inactivo o inexistente → 404 en el controlador de disponibilidad, y excluir de la respuesta los turnos cuyo consultorio asociado tenga `activo = false` (FR-008)
+
+> **Nota**: La tarea previamente numerada T028 (manejo de conflicto 409 ante doble reserva) se descartó de esta funcionalidad — el flujo de confirmación/cancelación de una Cita que la originaría no está en el contrato `openapi.yaml` de este feature y queda fuera de alcance según Assumptions en `spec.md` (ver historia de usuario relacionada pero separada). La restricción única en `schema.sql` (T014) se mantiene como base para esa futura historia.
 
 **Checkpoint**: La User Story 1 es completamente funcional y comprobable de forma independiente.
 
@@ -116,7 +117,7 @@ Proyecto único (Opción 1, ver `plan.md`): `src/main/java/org/ups/medicos/`, `s
 
 **Purpose**: Validación final y cumplimiento de las puertas de calidad de la constitución
 
-- [ ] T037 [P] Ejecutar y validar manualmente los 4 escenarios de `specs/001-calendario-unificado/quickstart.md`
+- [ ] T037 [P] Ejecutar y validar manualmente los 5 escenarios de `specs/001-calendario-unificado/quickstart.md`, incluyendo una medición informal del tiempo de respuesta de `GET /medicos/{medicoId}/disponibilidad` como proxy backend de SC-001 (el cliente de agenda que abre el módulo queda fuera de alcance de este servicio)
 - [ ] T038 Ejecutar `./gradlew check` y ajustar pruebas hasta cumplir los umbrales de JaCoCo (>80% por clase, >=80% global — Principio V)
 - [ ] T039 [P] Revisar que el contrato `contracts/openapi.yaml` siga siendo la fuente de verdad exacta de los endpoints implementados (Principio IV)
 - [ ] T040 [P] Revisión final de cumplimiento SOLID/YAGNI/DRY y de la regla de dependencia de Clean Architecture (Principios I y III)
@@ -144,7 +145,7 @@ Proyecto único (Opción 1, ver `plan.md`): `src/main/java/org/ups/medicos/`, `s
 
 - T003, T004, T005 (Setup) en paralelo
 - T006-T010 (entidades de dominio, Foundational) en paralelo
-- T012 (entidades JPA) en paralelo con T006-T010
+- T012 (entidades JPA y mappers) se inicia una vez completadas T006-T010, no en paralelo con ellas, ya que los mappers dependen de la forma final de las entidades de dominio
 - Una vez completada Foundational, US1 (Phase 3) y US2 (Phase 4) pueden implementarse en paralelo por distintos desarrolladores
 - Dentro de cada historia, las tareas de test marcadas [P] (T018-T020, T029-T031) en paralelo
 - T037, T039, T040 (Polish) en paralelo

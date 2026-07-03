@@ -16,7 +16,7 @@ Proveer un módulo de agenda (API backend) que exponga, para todos los médicos 
 
 **Primary Dependencies**: Spring Web MVC, Spring Data JPA, Lombok (ya presentes en `build.gradle`); se agregan: `openapi-generator-gradle-plugin` (generación de interfaces/DTOs desde el contrato OpenAPI, Principio IV), JaCoCo Gradle plugin (Principio V), Cucumber-JVM + JUnit 5 (BDD Given/When/Then, Principio II), y soporte de notificación en tiempo real vía Server-Sent Events (`spring-boot-starter-web` ya lo permite sin dependencia adicional; alternativa STOMP/WebSocket descartada, ver research.md)
 
-**Storage**: H2 (desarrollo/pruebas) vía Spring Data JPA; el modelo relacional es compatible con motores productivos (PostgreSQL) sin cambios de código de dominio. El esquema (`schema.sql`) y los datos de prueba precargados (`data.sql`) para Médico, Especialidad, Consultorio y Turno viven en `src/main/resources/db/`, para que la base H2 se inicialice automáticamente con datos de ejemplo al levantar el servicio (ver research.md §6)
+**Storage**: H2 (desarrollo/pruebas) vía Spring Data JPA; el modelo relacional es compatible con motores productivos (PostgreSQL) sin cambios de código de dominio. El esquema (`schema.sql`) y los datos de prueba precargados (`data.sql`) para Médico, Especialidad, Consultorio y Turno viven en `src/main/resources/db/`, para que la base H2 se inicialice automáticamente con datos de ejemplo al levantar el servicio (ver research.md §5)
 
 **Testing**: JUnit 5 (`junit-platform-launcher` ya presente) + Cucumber-JVM para escenarios Given/When/Then en los tres niveles (unitario, integración, funcional) exigidos por el Principio II
 
