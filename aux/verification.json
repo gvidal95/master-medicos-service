@@ -1,0 +1,113 @@
+{
+  "proyecto": "medicos-service",
+  "version": "1.0.1",
+  "fecha": "2026-07-03",
+  "commit": "5120edb",
+  "tests": {
+    "comando": "./gradlew clean test jacocoTestReport",
+    "passed": 38,
+    "total": 38,
+    "coverage": 98.06,
+    "coverage_fuente": "build/reports/jacoco/test/jacocoTestReport.xml (contador LINE en la raiz: covered=253, missed=5 -> 253/258=98.06% global, sin cambios respecto a la version 1.0.0 ya que los escenarios agregados ejercitan codigo ya cubierto). Por clase (contador LINE por <class>): todas >80%. Cumple Principio V de la constitution (por-clase >80% y global >=80%)."
+  },
+  "security": {
+    "fuente": "Semgrep CLI real (uvx semgrep --config auto src/main/java --json), 343 reglas (296 Java Pro + 47 multilenguaje) sobre 46 archivos rastreados por git; mas grep manual de secretos en src/main/resources/application.yaml y build.gradle; mas revision manual de cada @RestController/@*Mapping buscando anotaciones de seguridad/autenticacion (no existe .mcp.json en este proyecto ni subagente security-reviewer configurado aqui, por lo que se ejecuto Semgrep directamente via CLI como evidencia real equivalente). No re-ejecutado en esta ronda: los cambios de esta iteracion fueron unicamente de tests y datos de prueba (src/test/**, data.sql), sin tocar codigo de produccion en src/main/java/org/ups/medicos/adapters|application, por lo que los hallazgos de seguridad de la version 1.0.0 siguen vigentes sin cambios.",
+    "critical": 0,
+    "high": 1,
+    "secrets": 0,
+    "hallazgos": [
+      {
+        "severidad": "high",
+        "tipo": "endpoints sin autenticacion/autorizacion",
+        "detalle": "Los 5 endpoints REST expuestos no tienen ningun mecanismo de autenticacion ni autorizacion: no hay dependencia spring-boot-starter-security en build.gradle, ni SecurityFilterChain, ni @PreAuthorize en ningun controlador. Endpoints: GET /medicos (MedicosController.java:23), GET /medicos/{medicoId}/disponibilidad (DisponibilidadController.java:28), GET /medicos/{medicoId}/disponibilidad/eventos (DisponibilidadEventosController.java:21), GET /especialidades (EspecialidadesController.java:22). El spec.md (Assumptions, linea 93) asume que el acceso esta 'restringido a usuarios con rol de recepcionista u otro rol administrativo equivalente' y aclara que 'la gestion de permisos detallada esta fuera del alcance de esta funcionalidad'; por eso no bloquea por si solo segun el DoD (high se reporta, no bloquea), pero queda registrado para triage. Sin cambios en esta iteracion (no se toco codigo de produccion)."
+      },
+      {
+        "severidad": "info",
+        "tipo": "consola H2 habilitada",
+        "detalle": "src/main/resources/application.yaml:19-22 habilita spring.h2.console.enabled=true (path /h2-console) sobre un datasource en memoria sin password (username sa). No es un secreto real explotable (BD volatil de desarrollo/test), pero es superficie a revisar antes de cualquier despliegue expuesto."
+      }
+    ],
+    "semgrep_findings_count": 0
+  },
+  "spec": "specs/001-calendario-unificado/spec.md",
+  "criteria": [
+    {
+      "id": "FR-001",
+      "fuente": "spec.md - FR-001 (unico modulo de agenda con disponibilidad de todos los medicos y consultorios activos, sin otras fuentes)",
+      "status": "desconocido",
+      "evidencia": "Requisito de alcance/arquitectura global ('sin necesidad de consultar otras fuentes'), no verificable con una prueba dedicada; se satisface por construccion (el servicio no integra ninguna otra fuente de datos de agenda) y se cubre indirectamente por la suma de FR-002/003/004/005. No se agrego una prueba especifica en esta ronda de correccion porque no hay una aserción de negocio concreta que expresar mas alla de 'no existe codigo que consulte otra fuente', lo cual ya es verificable por inspeccion de src/main/java (unico origen de datos: TurnoRepositoryPort/MedicoRepositoryPort sobre H2)."
+    },
+    {
+      "id": "FR-002",
+      "fuente": "spec.md - FR-002 (seleccionar medico y fecha especificos)",
+      "status": "cumple",
+      "evidencia": "src/test/resources/features/unit/consultar_disponibilidad.feature:6-13 y functional/consultar_disponibilidad_api.feature:8-13 - PASA (sin cambios)."
+    },
+    {
+      "id": "FR-003",
+      "fuente": "spec.md - FR-003 (mostrar todos los horarios del dia, disponibles y ocupados)",
+      "status": "cumple",
+      "evidencia": "consultar_disponibilidad.feature:11-14 y ConsultarDisponibilidadApiStepDefs.elCuerpoDeLaRespuestaIncluyeElTurnoEnEstado - PASA (sin cambios)."
+    },
+    {
+      "id": "FR-004",
+      "fuente": "spec.md - FR-004 (filtrar medicos por especialidad)",
+      "status": "cumple",
+      "evidencia": "listar_medicos_especialidad.feature:7-9 y functional/listar_medicos_api.feature:11-14 - PASA (sin cambios)."
+    },
+    {
+      "id": "FR-005",
+      "fuente": "spec.md - FR-005 (filtro muestra unicamente medicos activos de esa especialidad)",
+      "status": "cumple",
+      "evidencia": "listar_medicos_especialidad.feature y integration/listar_medicos_integracion.feature:7-10 - PASA (sin cambios)."
+    },
+    {
+      "id": "FR-006",
+      "fuente": "spec.md - FR-006 (reflejar cambios de disponibilidad en tiempo real sin recarga manual)",
+      "status": "cumple",
+      "evidencia": "functional/consultar_disponibilidad_api.feature:23-26 via ConsultarDisponibilidadApiStepDefs.elCanalDeEventosEmiteEnMenosDeCincoSegundos - PASA (sin cambios)."
+    },
+    {
+      "id": "FR-007",
+      "fuente": "spec.md - FR-007 (consultar disponibilidad de fechas pasadas igual que futuras/presentes)",
+      "status": "cumple",
+      "evidencia": "CORREGIDO. Se agregaron 2 pruebas nuevas que usan una fecha pasada real (LocalDate.now().minusDays(30), no un string fijo): (1) unit/consultar_disponibilidad.feature:27-32 'Se puede consultar la disponibilidad de una fecha pasada sin restricciones' via ConsultarDisponibilidadStepDefs.seConsultaLaDisponibilidadParaUnaFechaPasada, que verifica que el caso de uso no lanza excepcion y retorna los turnos tal cual; (2) functional/consultar_disponibilidad_api.feature:19-21 'Consultar la disponibilidad de un medico activo en una fecha pasada' via ConsultarDisponibilidadApiStepDefs.consultaDisponibilidadMedico1FechaPasada, que golpea el endpoint real con fecha pasada y espera 200. Ambas PASAN. Confirma que ni el controlador ni el servicio aplican ninguna restriccion de rango de fecha."
+    },
+    {
+      "id": "FR-008",
+      "fuente": "spec.md - FR-008 (mostrar unicamente medicos y consultorios activos; excluir inactivos)",
+      "status": "cumple",
+      "evidencia": "consultar_disponibilidad.feature:16-25 e integration/consultar_disponibilidad_integracion.feature:14-16 - PASA (sin cambios)."
+    },
+    {
+      "id": "FR-009",
+      "fuente": "spec.md - FR-009 (indicar visualmente el consultorio asociado a cada horario)",
+      "status": "cumple",
+      "evidencia": "CORREGIDO. El codigo ya lo implementaba (WebMapper.java:36-49), pero no habia aserción de test sobre el campo 'consultorio' del JSON. Se agrego el step 'el turno {string} de la respuesta indica el consultorio {string}' (ConsultarDisponibilidadApiStepDefs.elTurnoDeLaRespuestaIndicaElConsultorio) y se uso en functional/consultar_disponibilidad_api.feature:13 para comprobar que el turno 'turno-1' trae 'consultorio.id' = 'cons-1' en la respuesta real de GET /medicos/med-1/disponibilidad. PASA."
+    },
+    {
+      "id": "Edge-case: medico sin turnos configurados en la fecha",
+      "fuente": "spec.md - Edge Cases (medico sin ningun horario configurado para la fecha elegida, dia no laborable o medico inactivo ese dia)",
+      "status": "cumple",
+      "evidencia": "CORREGIDO. Se agregaron 2 escenarios que prueban un medico ACTIVO con 0 turnos (distinto del caso ya existente de filtrado por consultorio inactivo): (1) unit/consultar_disponibilidad.feature:22-25 'Un medico activo sin turnos configurados para la fecha no tiene disponibilidad que mostrar' (mock sin turnos agregados) -> 0 turnos; (2) functional/consultar_disponibilidad_api.feature:23-26 'Consultar la disponibilidad de un medico activo sin turnos configurados para la fecha', que consulta a med-2 (activo, con turnos solo 'hoy' en data.sql) para 'hoy + 365 dias' via GET real y verifica 200 con turnos=[] . Ambas PASAN."
+    },
+    {
+      "id": "Edge-case: concurrencia de escritura en la misma franja",
+      "fuente": "spec.md - Edge Cases (dos recepcionistas intentando agendar el mismo horario casi simultaneamente)",
+      "status": "cumple",
+      "evidencia": "Sin cambios: el propio spec.md (linea 50) declara este caso 'Fuera de alcance de esta funcionalidad'; la garantia exigida aqui (ambas recepcionistas ven el mismo estado actualizado en tiempo real) ya esta cubierta por el test de FR-006."
+    },
+    {
+      "id": "Edge-case: medico con mas de una especialidad o consultorio",
+      "fuente": "spec.md - Edge Cases (medico asociado a mas de una especialidad o mas de un consultorio)",
+      "status": "cumple",
+      "evidencia": "CORREGIDO. src/main/resources/db/data.sql ahora asocia a 'med-1' con 2 especialidades reales (esp-1 Pediatria y esp-3 Dermatologia; ademas ya tenia 2 consultorios: cons-1 y cons-3). Se agrego integration/listar_medicos_integracion.feature:18-23 'Un medico con mas de una especialidad aparece en el filtro de cada una de ellas', que via ListarMedicosIntegracionStepDefs verifica que med-1 aparece al filtrar por esp-1 Y por esp-3, y que su lista de especialidades tiene tamano 2 (elMedicoDeLaRespuestaTieneEspecialidades). El caso multi-consultorio ya era observable end-to-end (curl manual documentado en la conversacion de implementacion) pero ahora tambien queda cubierto indirectamente por el mismo dato semilla. PASA."
+    },
+    {
+      "id": "Edge-case: baja de medico mientras esta visible",
+      "fuente": "spec.md - Edge Cases (medico dado de baja mientras la recepcionista lo tiene visible; no se propaga en tiempo real, se refleja en la siguiente consulta)",
+      "status": "cumple",
+      "evidencia": "CORREGIDO. Se agrego integration/listar_medicos_integracion.feature:25-31 'Un medico dado de baja mientras estaba visible deja de aparecer en la siguiente consulta': (1) confirma que med-2 aparece en el listado inicial; (2) lo desactiva directamente en la base de datos via MedicoSpringDataRepository (simulando el mismo patron de mutacion directa en BD usado para el escenario SSE de FR-006, sin pasar por un caso de uso de escritura que no existe en el alcance de esta funcionalidad); (3) verifica que una NUEVA consulta ya no lo incluye; (4) verifica que ConsultarDisponibilidadMedicoUseCase rechaza una consulta de disponibilidad para ese medico con MedicoNoEncontradoException. No se agrego prueba de que el canal SSE (scope: solo eventos de Turno) permanezca en silencio ante cambios de Medico porque el propio diseño del DisponibilidadNotifierPort/DisponibilidadChangePoller solo observa TurnoRepositoryPort, por lo que no existe ninguna ruta de codigo que pudiera emitir un evento por este motivo (verificable por inspeccion: DisponibilidadChangePoller.java no referencia MedicoRepositoryPort). PASA."
+    }
+  ]
+}

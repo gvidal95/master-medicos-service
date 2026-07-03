@@ -24,11 +24,11 @@ Proyecto único (Opción 1, ver `plan.md`): `src/main/java/org/ups/medicos/`, `s
 
 **Purpose**: Inicialización del proyecto y estructura base según `plan.md`
 
-- [ ] T001 Crear el esqueleto de paquetes de Clean Architecture (`domain/medico`, `domain/consultorio`, `domain/agenda`, `application/port/in`, `application/port/out`, `application/service`, `adapters/in/web`, `adapters/in/web/stream`, `adapters/out/persistence`, `infrastructure/config`) bajo `src/main/java/org/ups/medicos/`
-- [ ] T002 Agregar el plugin JaCoCo de Gradle a `build.gradle` con `jacocoTestCoverageVerification` (>80% por clase, >=80% global) ejecutado como parte de `check` (Principio V)
-- [ ] T003 [P] Agregar `openapi-generator-gradle-plugin` a `build.gradle`, configurado para generar interfaces de controlador y modelos (generador `spring`) a partir de `specs/001-calendario-unificado/contracts/openapi.yaml` (Principio IV)
-- [ ] T004 [P] Agregar dependencias de Cucumber-JVM (`io.cucumber:cucumber-java`, `io.cucumber:cucumber-junit-platform-engine`) a `build.gradle` e integrarlas con JUnit 5 Platform
-- [ ] T005 [P] Crear el esqueleto de directorios de pruebas: `src/test/java/org/ups/medicos/unit/`, `src/test/java/org/ups/medicos/integration/`, `src/test/java/org/ups/medicos/functional/` y `src/test/resources/features/{unit,integration,functional}/`
+- [X] T001 Crear el esqueleto de paquetes de Clean Architecture (`domain/medico`, `domain/consultorio`, `domain/agenda`, `application/port/in`, `application/port/out`, `application/service`, `adapters/in/web`, `adapters/in/web/stream`, `adapters/out/persistence`, `infrastructure/config`) bajo `src/main/java/org/ups/medicos/`
+- [X] T002 Agregar el plugin JaCoCo de Gradle a `build.gradle` con `jacocoTestCoverageVerification` (>80% por clase, >=80% global) ejecutado como parte de `check` (Principio V)
+- [X] T003 [P] Agregar `openapi-generator-gradle-plugin` a `build.gradle`, configurado para generar interfaces de controlador y modelos (generador `spring`) a partir de `specs/001-calendario-unificado/contracts/openapi.yaml` (Principio IV)
+- [X] T004 [P] Agregar dependencias de Cucumber-JVM (`io.cucumber:cucumber-java`, `io.cucumber:cucumber-junit-platform-engine`) a `build.gradle` e integrarlas con JUnit 5 Platform
+- [X] T005 [P] Crear el esqueleto de directorios de pruebas: `src/test/java/org/ups/medicos/unit/`, `src/test/java/org/ups/medicos/integration/`, `src/test/java/org/ups/medicos/functional/` y `src/test/resources/features/{unit,integration,functional}/`
 
 **Checkpoint**: Estructura de proyecto y toolchain de calidad (JaCoCo, OpenAPI generator, Cucumber) listos.
 
@@ -40,18 +40,18 @@ Proyecto único (Opción 1, ver `plan.md`): `src/main/java/org/ups/medicos/`, `s
 
 **⚠️ CRITICAL**: Ninguna historia de usuario puede implementarse hasta completar esta fase
 
-- [ ] T006 [P] Crear entidad de dominio `Especialidad` en `src/main/java/org/ups/medicos/domain/medico/Especialidad.java`
-- [ ] T007 [P] Crear entidad de dominio `Medico` (nombre, especialidades, consultorios, activo) en `src/main/java/org/ups/medicos/domain/medico/Medico.java`
-- [ ] T008 [P] Crear entidad de dominio `Consultorio` en `src/main/java/org/ups/medicos/domain/consultorio/Consultorio.java`
-- [ ] T009 [P] Crear entidad de dominio `Turno` (con estado `DISPONIBLE`/`OCUPADO` y reglas de transición, ver `data-model.md`) en `src/main/java/org/ups/medicos/domain/agenda/Turno.java`
-- [ ] T010 [P] Crear entidad de dominio `Cita` en `src/main/java/org/ups/medicos/domain/agenda/Cita.java`
-- [ ] T011 Definir los puertos de salida `EspecialidadRepositoryPort`, `MedicoRepositoryPort`, `ConsultorioRepositoryPort`, `TurnoRepositoryPort`, `CitaRepositoryPort` en `src/main/java/org/ups/medicos/application/port/out/` (depende de T006-T010)
-- [ ] T012 Crear entidades JPA y mappers dominio↔JPA (`EspecialidadJpaEntity`, `MedicoJpaEntity`, `ConsultorioJpaEntity`, `TurnoJpaEntity`, `CitaJpaEntity`) en `src/main/java/org/ups/medicos/adapters/out/persistence/` (depende de T006-T010, ya que los mappers requieren que las entidades de dominio estén definidas)
-- [ ] T013 Crear los Spring Data repositories y los adaptadores que implementan los puertos de salida en `src/main/java/org/ups/medicos/adapters/out/persistence/` (depende de T011, T012)
-- [ ] T014 Crear `src/main/resources/db/schema.sql` con las tablas `especialidad`, `medico`, `medico_especialidad`, `consultorio`, `medico_consultorio`, `turno`, `cita`, incluyendo la restricción única turno+cita activa como base para la futura historia de confirmación de citas (fuera de alcance de esta funcionalidad, ver Assumptions en spec.md)
-- [ ] T015 Crear `src/main/resources/db/data.sql` con datos de ejemplo precargados: especialidades, médicos activos e inactivo, consultorios activos e inactivo (con turnos asociados a cada uno), turnos del día y una cita confirmada (depende de T014)
-- [ ] T016 Configurar `src/main/resources/application.yaml` para inicialización automática de H2 con `schema.sql`/`data.sql` (depende de T014, T015)
-- [ ] T017 Generar las interfaces de controlador y DTOs a partir de `specs/001-calendario-unificado/contracts/openapi.yaml` ejecutando el plugin `openapi-generator` (depende de T003)
+- [X] T006 [P] Crear entidad de dominio `Especialidad` en `src/main/java/org/ups/medicos/domain/medico/Especialidad.java`
+- [X] T007 [P] Crear entidad de dominio `Medico` (nombre, especialidades, consultorios, activo) en `src/main/java/org/ups/medicos/domain/medico/Medico.java`
+- [X] T008 [P] Crear entidad de dominio `Consultorio` en `src/main/java/org/ups/medicos/domain/consultorio/Consultorio.java`
+- [X] T009 [P] Crear entidad de dominio `Turno` (con estado `DISPONIBLE`/`OCUPADO` y reglas de transición, ver `data-model.md`) en `src/main/java/org/ups/medicos/domain/agenda/Turno.java`
+- [X] T010 [P] Crear entidad de dominio `Cita` en `src/main/java/org/ups/medicos/domain/agenda/Cita.java`
+- [X] T011 Definir los puertos de salida `EspecialidadRepositoryPort`, `MedicoRepositoryPort`, `ConsultorioRepositoryPort`, `TurnoRepositoryPort`, `CitaRepositoryPort` en `src/main/java/org/ups/medicos/application/port/out/` (depende de T006-T010)
+- [X] T012 Crear entidades JPA y mappers dominio↔JPA (`EspecialidadJpaEntity`, `MedicoJpaEntity`, `ConsultorioJpaEntity`, `TurnoJpaEntity`, `CitaJpaEntity`) en `src/main/java/org/ups/medicos/adapters/out/persistence/` (depende de T006-T010, ya que los mappers requieren que las entidades de dominio estén definidas)
+- [X] T013 Crear los Spring Data repositories y los adaptadores que implementan los puertos de salida en `src/main/java/org/ups/medicos/adapters/out/persistence/` (depende de T011, T012)
+- [X] T014 Crear `src/main/resources/db/schema.sql` con las tablas `especialidad`, `medico`, `medico_especialidad`, `consultorio`, `medico_consultorio`, `turno`, `cita`, incluyendo la restricción única turno+cita activa como base para la futura historia de confirmación de citas (fuera de alcance de esta funcionalidad, ver Assumptions en spec.md)
+- [X] T015 Crear `src/main/resources/db/data.sql` con datos de ejemplo precargados: especialidades, médicos activos e inactivo, consultorios activos e inactivo (con turnos asociados a cada uno), turnos del día y una cita confirmada (depende de T014)
+- [X] T016 Configurar `src/main/resources/application.yaml` para inicialización automática de H2 con `schema.sql`/`data.sql` (depende de T014, T015)
+- [X] T017 Generar las interfaces de controlador y DTOs a partir de `specs/001-calendario-unificado/contracts/openapi.yaml` ejecutando el plugin `openapi-generator` (depende de T003)
 
 **Checkpoint**: Dominio, persistencia y datos base listos — las historias de usuario pueden implementarse en paralelo.
 
@@ -67,19 +67,19 @@ Proyecto único (Opción 1, ver `plan.md`): `src/main/java/org/ups/medicos/`, `s
 
 > **NOTA: Escribir estas pruebas PRIMERO y verificar que fallan antes de implementar**
 
-- [ ] T018 [P] [US1] Escenario BDD unitario Given/When/Then para `ConsultarDisponibilidadMedicoUseCase` (con puertos dobles) en `src/test/resources/features/unit/consultar_disponibilidad.feature` + step defs en `src/test/java/org/ups/medicos/unit/`
-- [ ] T019 [P] [US1] Escenario BDD de integración del adaptador de persistencia de Turno/Cita contra H2 real en `src/test/resources/features/integration/consultar_disponibilidad_integracion.feature` + step defs en `src/test/java/org/ups/medicos/integration/`
-- [ ] T020 [P] [US1] Escenario BDD funcional end-to-end sobre `GET /medicos/{medicoId}/disponibilidad` y el canal SSE de eventos en `src/test/resources/features/functional/consultar_disponibilidad_api.feature` + step defs en `src/test/java/org/ups/medicos/functional/`
+- [X] T018 [P] [US1] Escenario BDD unitario Given/When/Then para `ConsultarDisponibilidadMedicoUseCase` (con puertos dobles) en `src/test/resources/features/unit/consultar_disponibilidad.feature` + step defs en `src/test/java/org/ups/medicos/unit/`
+- [X] T019 [P] [US1] Escenario BDD de integración del adaptador de persistencia de Turno/Cita contra H2 real en `src/test/resources/features/integration/consultar_disponibilidad_integracion.feature` + step defs en `src/test/java/org/ups/medicos/integration/`
+- [X] T020 [P] [US1] Escenario BDD funcional end-to-end sobre `GET /medicos/{medicoId}/disponibilidad` y el canal SSE de eventos en `src/test/resources/features/functional/consultar_disponibilidad_api.feature` + step defs en `src/test/java/org/ups/medicos/functional/`
 
 ### Implementation for User Story 1
 
-- [ ] T021 [US1] Definir el puerto de entrada `ConsultarDisponibilidadMedicoUseCase` en `src/main/java/org/ups/medicos/application/port/in/`
-- [ ] T022 [US1] Implementar el caso de uso en `src/main/java/org/ups/medicos/application/service/ConsultarDisponibilidadMedicoService.java` (depende de T021, T011)
-- [ ] T023 [US1] Implementar el controlador `GET /medicos/{medicoId}/disponibilidad` en `src/main/java/org/ups/medicos/adapters/in/web/`, sin restringir por fecha pasada/futura (FR-007) (depende de T017, T022)
-- [ ] T024 [US1] Definir el puerto `DisponibilidadNotifierPort` y su adaptador SSE (`SseEmitter`) para publicar `EventoDisponibilidad` en `src/main/java/org/ups/medicos/adapters/in/web/stream/`
-- [ ] T025 [US1] Implementar el endpoint `GET /medicos/{medicoId}/disponibilidad/eventos` (SSE) en `src/main/java/org/ups/medicos/adapters/in/web/stream/` (depende de T024)
-- [ ] T026 [US1] Publicar un evento de disponibilidad al confirmar/cancelar una Cita, enlazando el cambio de estado del Turno con `DisponibilidadNotifierPort` (depende de T022, T024)
-- [ ] T027 [US1] Añadir validación de médico inactivo o inexistente → 404 en el controlador de disponibilidad, y excluir de la respuesta los turnos cuyo consultorio asociado tenga `activo = false` (FR-008)
+- [X] T021 [US1] Definir el puerto de entrada `ConsultarDisponibilidadMedicoUseCase` en `src/main/java/org/ups/medicos/application/port/in/`
+- [X] T022 [US1] Implementar el caso de uso en `src/main/java/org/ups/medicos/application/service/ConsultarDisponibilidadMedicoService.java` (depende de T021, T011)
+- [X] T023 [US1] Implementar el controlador `GET /medicos/{medicoId}/disponibilidad` en `src/main/java/org/ups/medicos/adapters/in/web/`, sin restringir por fecha pasada/futura (FR-007) (depende de T017, T022)
+- [X] T024 [US1] Definir el puerto `DisponibilidadNotifierPort` y su adaptador SSE (`SseEmitter`) para publicar `EventoDisponibilidad` en `src/main/java/org/ups/medicos/adapters/in/web/stream/`
+- [X] T025 [US1] Implementar el endpoint `GET /medicos/{medicoId}/disponibilidad/eventos` (SSE) en `src/main/java/org/ups/medicos/adapters/in/web/stream/` (depende de T024)
+- [X] T026 [US1] Publicar un evento de disponibilidad al confirmar/cancelar una Cita, enlazando el cambio de estado del Turno con `DisponibilidadNotifierPort` (depende de T022, T024)
+- [X] T027 [US1] Añadir validación de médico inactivo o inexistente → 404 en el controlador de disponibilidad, y excluir de la respuesta los turnos cuyo consultorio asociado tenga `activo = false` (FR-008)
 
 > **Nota**: La tarea previamente numerada T028 (manejo de conflicto 409 ante doble reserva) se descartó de esta funcionalidad — el flujo de confirmación/cancelación de una Cita que la originaría no está en el contrato `openapi.yaml` de este feature y queda fuera de alcance según Assumptions en `spec.md` (ver historia de usuario relacionada pero separada). La restricción única en `schema.sql` (T014) se mantiene como base para esa futura historia.
 
@@ -97,17 +97,17 @@ Proyecto único (Opción 1, ver `plan.md`): `src/main/java/org/ups/medicos/`, `s
 
 > **NOTA: Escribir estas pruebas PRIMERO y verificar que fallan antes de implementar**
 
-- [ ] T029 [P] [US2] Escenario BDD unitario Given/When/Then para `ListarMedicosPorEspecialidadUseCase` (con puertos dobles) en `src/test/resources/features/unit/listar_medicos_especialidad.feature` + step defs en `src/test/java/org/ups/medicos/unit/`
-- [ ] T030 [P] [US2] Escenario BDD de integración del adaptador de persistencia de Médico/Especialidad contra H2 real en `src/test/resources/features/integration/listar_medicos_integracion.feature` + step defs en `src/test/java/org/ups/medicos/integration/`
-- [ ] T031 [P] [US2] Escenario BDD funcional end-to-end sobre `GET /especialidades` y `GET /medicos?especialidadId=` en `src/test/resources/features/functional/listar_medicos_api.feature` + step defs en `src/test/java/org/ups/medicos/functional/`
+- [X] T029 [P] [US2] Escenario BDD unitario Given/When/Then para `ListarMedicosPorEspecialidadUseCase` (con puertos dobles) en `src/test/resources/features/unit/listar_medicos_especialidad.feature` + step defs en `src/test/java/org/ups/medicos/unit/`
+- [X] T030 [P] [US2] Escenario BDD de integración del adaptador de persistencia de Médico/Especialidad contra H2 real en `src/test/resources/features/integration/listar_medicos_integracion.feature` + step defs en `src/test/java/org/ups/medicos/integration/`
+- [X] T031 [P] [US2] Escenario BDD funcional end-to-end sobre `GET /especialidades` y `GET /medicos?especialidadId=` en `src/test/resources/features/functional/listar_medicos_api.feature` + step defs en `src/test/java/org/ups/medicos/functional/`
 
 ### Implementation for User Story 2
 
-- [ ] T032 [US2] Definir el puerto de entrada `ListarMedicosPorEspecialidadUseCase` en `src/main/java/org/ups/medicos/application/port/in/`
-- [ ] T033 [US2] Implementar el caso de uso en `src/main/java/org/ups/medicos/application/service/ListarMedicosPorEspecialidadService.java` (depende de T032, T011)
-- [ ] T034 [US2] Implementar el controlador `GET /especialidades` en `src/main/java/org/ups/medicos/adapters/in/web/` (depende de T017)
-- [ ] T035 [US2] Implementar el controlador `GET /medicos?especialidadId=` en `src/main/java/org/ups/medicos/adapters/in/web/` (depende de T017, T033)
-- [ ] T036 [US2] Asegurar que médicos inactivos se excluyen del listado y que una especialidad sin médicos activos retorna una lista vacía manejable por el cliente (FR-005, FR-008)
+- [X] T032 [US2] Definir el puerto de entrada `ListarMedicosPorEspecialidadUseCase` en `src/main/java/org/ups/medicos/application/port/in/`
+- [X] T033 [US2] Implementar el caso de uso en `src/main/java/org/ups/medicos/application/service/ListarMedicosPorEspecialidadService.java` (depende de T032, T011)
+- [X] T034 [US2] Implementar el controlador `GET /especialidades` en `src/main/java/org/ups/medicos/adapters/in/web/` (depende de T017)
+- [X] T035 [US2] Implementar el controlador `GET /medicos?especialidadId=` en `src/main/java/org/ups/medicos/adapters/in/web/` (depende de T017, T033)
+- [X] T036 [US2] Asegurar que médicos inactivos se excluyen del listado y que una especialidad sin médicos activos retorna una lista vacía manejable por el cliente (FR-005, FR-008)
 
 **Checkpoint**: Las User Stories 1 y 2 funcionan de forma independiente y en conjunto.
 
@@ -117,10 +117,10 @@ Proyecto único (Opción 1, ver `plan.md`): `src/main/java/org/ups/medicos/`, `s
 
 **Purpose**: Validación final y cumplimiento de las puertas de calidad de la constitución
 
-- [ ] T037 [P] Ejecutar y validar manualmente los 5 escenarios de `specs/001-calendario-unificado/quickstart.md`, incluyendo una medición informal del tiempo de respuesta de `GET /medicos/{medicoId}/disponibilidad` como proxy backend de SC-001 (el cliente de agenda que abre el módulo queda fuera de alcance de este servicio)
-- [ ] T038 Ejecutar `./gradlew check` y ajustar pruebas hasta cumplir los umbrales de JaCoCo (>80% por clase, >=80% global — Principio V)
-- [ ] T039 [P] Revisar que el contrato `contracts/openapi.yaml` siga siendo la fuente de verdad exacta de los endpoints implementados (Principio IV)
-- [ ] T040 [P] Revisión final de cumplimiento SOLID/YAGNI/DRY y de la regla de dependencia de Clean Architecture (Principios I y III)
+- [X] T037 [P] Ejecutar y validar manualmente los 5 escenarios de `specs/001-calendario-unificado/quickstart.md`, incluyendo una medición informal del tiempo de respuesta de `GET /medicos/{medicoId}/disponibilidad` como proxy backend de SC-001 (el cliente de agenda que abre el módulo queda fuera de alcance de este servicio)
+- [X] T038 Ejecutar `./gradlew check` y ajustar pruebas hasta cumplir los umbrales de JaCoCo (>80% por clase, >=80% global — Principio V)
+- [X] T039 [P] Revisar que el contrato `contracts/openapi.yaml` siga siendo la fuente de verdad exacta de los endpoints implementados (Principio IV)
+- [X] T040 [P] Revisión final de cumplimiento SOLID/YAGNI/DRY y de la regla de dependencia de Clean Architecture (Principios I y III)
 
 ---
 

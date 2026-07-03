@@ -1,0 +1,64 @@
+{
+  "proyecto": "medicos-service",
+  "version": "1.0.0",
+  "fecha": "2026-07-03",
+  "commit": "5120edb",
+  "tests": {
+    "comando": "./gradlew clean test jacocoTestReport",
+    "passed": 39,
+    "total": 39,
+    "coverage": 98.06,
+    "coverage_fuente": "build/reports/jacoco/test/jacocoTestReport.xml (LINE 253/258 global; mínima por clase 83.33% en org/ups/medicos/adapters/out/persistence/EspecialidadRepositoryAdapter, 5/6 líneas; ambas por encima del umbral 80%)"
+  },
+  "security": {
+    "fuente": "Semgrep CLI (uvx semgrep --config auto) sobre src/main/java, 343 reglas/46 archivos, 0 findings; NOTA: el Semgrep MCP (mcp__semgrep__semgrep_scan / mcp__semgrep__security_check) NO estuvo disponible como tool en esta sesión del auditor (no existe tool Task para invocar al subagente security-reviewer con acceso MCP, ni las tools mcp__semgrep__* fueron expuestas directamente). Como sustituto verificable se ejecutó el motor real de Semgrep vía CLI (uvx semgrep) directamente sobre el código, NO un simple grep. Se complementa con grep de secretos y revisión manual de configuración de autenticación.",
+    "critical": 0,
+    "high": 0,
+    "secrets": 0,
+    "hallazgos": [
+      {
+        "severidad": "medium",
+        "regla": "revisión-manual (no Semgrep)",
+        "archivo": "src/main/resources/application.yaml",
+        "linea": 17,
+        "nota": "h2.console.enabled=true expone la consola H2 en /h2-console. Aceptable para un servicio con datasource H2 en memoria de desarrollo/pruebas, pero debe confirmarse que no se despliega así en producción."
+      },
+      {
+        "severidad": "informational",
+        "regla": "revisión-manual (no Semgrep)",
+        "archivo": "src/main/java/org/ups/medicos/adapters/in/web/MedicosController.java;DisponibilidadController.java;EspecialidadesController.java;DisponibilidadEventosController.java",
+        "linea": 0,
+        "nota": "No hay dependencia de Spring Security ni configuración de autenticación en build.gradle/application.yaml; todos los endpoints GET quedan sin autenticación. El propio spec.md (Assumptions, línea 93) declara esto explícitamente fuera de alcance de esta funcionalidad ('la gestión de permisos detallada está fuera del alcance'), por lo que no se marca como bloqueante, pero se reporta para que el equipo lo triage a nivel de plataforma."
+      }
+    ]
+  },
+  "spec": "specs/001-calendario-unificado/spec.md",
+  "criteria": [
+    { "id": "FR-001", "fuente": "spec.md · FR-001 (línea 59)", "status": "cumple",
+      "evidencia": "src/test/resources/features/functional/consultar_disponibilidad_api.feature y listar_medicos_api.feature (39/39 PASA): único módulo vía GET /medicos/{id}/disponibilidad, GET /medicos, GET /especialidades." },
+    { "id": "FR-002", "fuente": "spec.md · FR-002 (línea 60)", "status": "cumple",
+      "evidencia": "consultar_disponibilidad.feature:11 'Cuando se consulta la disponibilidad del médico med-1 para la fecha 2026-07-03' (ConsultarDisponibilidadStepDefs) PASA." },
+    { "id": "FR-003", "fuente": "spec.md · FR-003 (línea 61)", "status": "cumple",
+      "evidencia": "consultar_disponibilidad.feature:7-14 'El médico activo tiene turnos disponibles y ocupados' PASA (verifica estados DISPONIBLE/OCUPADO)." },
+    { "id": "FR-004", "fuente": "spec.md · FR-004 (línea 62)", "status": "cumple",
+      "evidencia": "listar_medicos_especialidad.feature:7-10 'Se listan solo los médicos activos de la especialidad indicada' (ListarMedicosPorEspecialidadStepDefs) PASA." },
+    { "id": "FR-005", "fuente": "spec.md · FR-005 (línea 63)", "status": "cumple",
+      "evidencia": "listar_medicos_especialidad.feature:7-10 y listar_medicos_integracion.feature:7-10 'Solo los médicos activos de la especialidad se leen desde la base de datos' PASA." },
+    { "id": "FR-006", "fuente": "spec.md · FR-006 (línea 64)", "status": "cumple",
+      "evidencia": "consultar_disponibilidad_api.feature:28-31 'Un cambio de estado de un turno se propaga por el canal de eventos en tiempo real' PASA (SseDisponibilidadNotifier/DisponibilidadChangePoller, <5s)." },
+    { "id": "FR-007", "fuente": "spec.md · FR-007 (línea 65)", "status": "cumple",
+      "evidencia": "consultar_disponibilidad.feature:32-37 'Se puede consultar la disponibilidad de una fecha pasada sin restricciones' y consultar_disponibilidad_api.feature:19-21 PASA." },
+    { "id": "FR-008", "fuente": "spec.md · FR-008 (línea 66)", "status": "cumple",
+      "evidencia": "consultar_disponibilidad.feature:16-20 (consultorio inactivo excluido) y :22-25 (médico inactivo/inexistente rechazado); integration/consultar_disponibilidad_integracion.feature:13-15 (médico inactivo rechazado en BD) PASA." },
+    { "id": "FR-009", "fuente": "spec.md · FR-009 (línea 67)", "status": "cumple",
+      "evidencia": "consultar_disponibilidad_api.feature:8-13 'el turno turno-1 de la respuesta indica el consultorio cons-1' PASA." },
+    { "id": "EDGE-sin-horario-configurado", "fuente": "spec.md · Edge Cases línea 49", "status": "cumple",
+      "evidencia": "consultar_disponibilidad.feature:27-30 'Un médico activo sin turnos configurados para la fecha no tiene disponibilidad que mostrar' y consultar_disponibilidad_api.feature:23-26 PASA." },
+    { "id": "EDGE-concurrencia-agendamiento", "fuente": "spec.md · Edge Cases línea 50", "status": "cumple",
+      "evidencia": "El propio spec.md declara textualmente en la línea 50 que la resolución de la escritura concurrente (doble agendamiento) está 'Fuera de alcance de esta funcionalidad' y que lo único exigible aquí es que ambas recepcionistas vean el mismo estado de disponibilidad actualizado en tiempo real, es decir FR-006. FR-006 tiene prueba y PASA: consultar_disponibilidad_api.feature:33-36 'Dos recepcionistas conectadas simultáneamente ven el mismo cambio de disponibilidad en tiempo real'. Se mantiene el mismo criterio aplicado a este edge case en la corrida anterior; no hay prueba (ni la debe haber, según el propio spec) sobre el rechazo de una segunda escritura concurrente de Cita, porque esa escritura no existe en el alcance de este servicio." },
+    { "id": "EDGE-medico-multi-especialidad-consultorio", "fuente": "spec.md · Edge Cases línea 52", "status": "cumple",
+      "evidencia": "listar_medicos_integracion.feature:18-23 'Un médico con más de una especialidad aparece en el filtro de cada una de ellas' PASA." },
+    { "id": "EDGE-medico-dado-de-baja-mientras-visible", "fuente": "spec.md · Edge Cases línea 53 y Assumptions línea 90", "status": "cumple",
+      "evidencia": "listar_medicos_integracion.feature:25-31 'Un médico dado de baja mientras estaba visible deja de aparecer en la siguiente consulta' PASA (confirma el comportamiento de reflejo en la siguiente consulta, no instantáneo, tal como exige la Assumption)." }
+  ]
+}
