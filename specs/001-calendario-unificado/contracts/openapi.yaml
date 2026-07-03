@@ -1,0 +1,202 @@
+openapi: 3.0.3
+info:
+  title: Calendario Unificado API
+  description: >
+    Contrato de la funcionalidad de calendario unificado en tiempo real (US-01).
+    Permite consultar médicos activos filtrados por especialidad, consultar la
+    disponibilidad de horarios de un médico en una fecha, y suscribirse a
+    actualizaciones de disponibilidad en tiempo real.
+  version: 1.0.0
+servers:
+  - url: /api/v1
+
+paths:
+  /especialidades:
+    get:
+      operationId: listarEspecialidades
+      summary: Lista todas las especialidades disponibles para filtrar médicos
+      tags: [Especialidades]
+      responses:
+        '200':
+          description: Lista de especialidades
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Especialidad'
+
+  /medicos:
+    get:
+      operationId: listarMedicos
+      summary: Lista médicos activos, opcionalmente filtrados por especialidad
+      tags: [Medicos]
+      parameters:
+        - name: especialidadId
+          in: query
+          required: false
+          description: Filtra únicamente los médicos activos que pertenecen a esta especialidad (FR-004, FR-005)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de médicos activos que cumplen el filtro
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Medico'
+
+  /medicos/{medicoId}/disponibilidad:
+    get:
+      operationId: consultarDisponibilidadMedico
+      summary: Consulta los turnos (disponibles y ocupados) de un médico para una fecha
+      tags: [Agenda]
+      parameters:
+        - name: medicoId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: fecha
+          in: query
+          required: true
+          description: Fecha del calendario a consultar (FR-002, FR-003)
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Turnos del médico para la fecha solicitada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisponibilidadMedico'
+        '404':
+          description: Médico no encontrado o inactivo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /medicos/{medicoId}/disponibilidad/eventos:
+    get:
+      operationId: suscribirDisponibilidadMedico
+      summary: Canal de eventos en tiempo real (SSE) de cambios de disponibilidad de un médico
+      description: >
+        Emite un evento cada vez que cambia el estado de un turno del médico
+        (por ejemplo, al confirmarse o cancelarse una cita) para la fecha
+        indicada, de modo que el cliente actualice el calendario sin recargar
+        manualmente (FR-006, SC-002).
+      tags: [Agenda]
+      parameters:
+        - name: medicoId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: fecha
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Flujo de eventos server-sent events
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/EventoDisponibilidad'
+
+components:
+  schemas:
+    Especialidad:
+      type: object
+      required: [id, nombre]
+      properties:
+        id:
+          type: string
+        nombre:
+          type: string
+
+    Consultorio:
+      type: object
+      required: [id, nombre]
+      properties:
+        id:
+          type: string
+        nombre:
+          type: string
+
+    Medico:
+      type: object
+      required: [id, nombre, especialidades, consultorios]
+      properties:
+        id:
+          type: string
+        nombre:
+          type: string
+        especialidades:
+          type: array
+          items:
+            $ref: '#/components/schemas/Especialidad'
+        consultorios:
+          type: array
+          items:
+            $ref: '#/components/schemas/Consultorio'
+
+    EstadoTurno:
+      type: string
+      enum: [DISPONIBLE, OCUPADO]
+
+    Turno:
+      type: object
+      required: [id, consultorio, horaInicio, horaFin, estado]
+      properties:
+        id:
+          type: string
+        consultorio:
+          $ref: '#/components/schemas/Consultorio'
+        horaInicio:
+          type: string
+          format: time
+        horaFin:
+          type: string
+          format: time
+        estado:
+          $ref: '#/components/schemas/EstadoTurno'
+
+    DisponibilidadMedico:
+      type: object
+      required: [medico, fecha, turnos]
+      properties:
+        medico:
+          $ref: '#/components/schemas/Medico'
+        fecha:
+          type: string
+          format: date
+        turnos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Turno'
+
+    EventoDisponibilidad:
+      type: object
+      required: [turnoId, estado, ocurridoEn]
+      properties:
+        turnoId:
+          type: string
+        estado:
+          $ref: '#/components/schemas/EstadoTurno'
+        ocurridoEn:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      required: [mensaje]
+      properties:
+        mensaje:
+          type: string
